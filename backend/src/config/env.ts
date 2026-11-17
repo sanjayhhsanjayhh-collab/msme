@@ -11,13 +11,22 @@ if (nodeEnv === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECR
   throw new Error('JWT_SECRET must be configured with at least 24 characters in production.');
 }
 
+const vercelBaseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : null;
+
+const defaultFrontendUrl = process.env.FRONTEND_URL || vercelBaseUrl || 'http://localhost:5173';
+const defaultCorsOrigin = process.env.CORS_ORIGIN || vercelBaseUrl || 'http://localhost:5173';
+
 export const env = {
   nodeEnv,
   isProduction: nodeEnv === 'production',
   isTest: nodeEnv === 'test',
   port: Number(process.env.PORT || 4000),
-  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  frontendUrl: defaultFrontendUrl,
+  corsOrigin: defaultCorsOrigin,
   databaseUrl: process.env.DATABASE_URL || '',
   jwtSecret:
     process.env.JWT_SECRET ||
@@ -25,10 +34,11 @@ export const env = {
       ? 'test-only-ephemeral-secret-key-do-not-use-in-prod-123456'
       : 'dev-only-local-secret-change-in-env-file-1234567890'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  uploadDir: path.resolve(
-    process.cwd(),
-    process.env.UPLOAD_DIR || (process.cwd().endsWith('backend') ? '../uploads' : './uploads')
-  ),
+  uploadDir: process.env.UPLOAD_DIR
+    ? path.resolve(process.cwd(), process.env.UPLOAD_DIR)
+    : process.env.VERCEL
+      ? path.join('/tmp', 'uploads')
+      : path.resolve(process.cwd(), process.cwd().endsWith('backend') ? '../uploads' : './uploads'),
   maxUploadBytes: Number(process.env.MAX_UPLOAD_SIZE_MB || 10) * 1024 * 1024,
   aiProvider: (process.env.AI_PROVIDER || 'none').toLowerCase() as 'gemini' | 'openai' | 'none',
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',

@@ -3,6 +3,8 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { prisma } from './utils/prisma';
 
+export const app = createApp();
+
 async function startServer() {
   fs.mkdirSync(env.uploadDir, { recursive: true });
 
@@ -13,7 +15,6 @@ async function startServer() {
     process.exit(1);
   }
 
-  const app = createApp();
   const server = app.listen(env.port, () => {
     console.log(`[Server] MSME SMARTFIN AI API running on http://localhost:${env.port}`);
     console.log(`[Server] Environment: ${env.nodeEnv}`);
@@ -31,5 +32,9 @@ async function startServer() {
   process.on('SIGTERM', shutdown);
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;
 
