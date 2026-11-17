@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+uploads/*
+!uploads/.gitkeep
+*.log
+.DS_Store
+coverage/
+prisma/dev-pg-data/
+
